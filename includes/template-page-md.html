@@ -52,5 +52,10 @@ Seiteninhalt:
     {{ no-toc-content | markdownify }}
 {% endif %}
 
+{% if localPage == 'index.html' %}
+{% include ip-statements-{{include.lang}}.xhtml %}
+{% include cross-version-analysis-{{include.lang}}.xhtml %}
+{% endif %}
+
 </div>
 {% include fragment-pageend.html lang=include.lang %}

@@ -11,7 +11,14 @@ parameters:
   i18n-default-lang: de
 ```
 
+The index page includes the IG Publisher's intellectual property statements and
+cross-version analysis for both HTML and Markdown page sources. The artifact
+overview always includes the generated global profiles table; `globals-in-artifacts`
+continues to control its dedicated heading and table-of-contents entry.
 
+The local `content/searchform.html` overrides the inherited search page from
+`fhir2.base.template` to correct its XHTML structure without changing its content
+or styles.
 
 ## License
 

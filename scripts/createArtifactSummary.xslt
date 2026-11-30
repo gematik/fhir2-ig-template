@@ -49,9 +49,9 @@
           <xsl:value-of select="' '"/>
         </a>
         <h3>{{site.data.stringsBase[lang]['GlobalProfiles']}}</h3>
-        {% assign globals = "globals-table-" | append: lang | append: ".xhtml" %}
-        {% include {{globals}} %}
       </xsl:if>
+      {% assign globals = "globals-table-" | append: lang | append: ".xhtml" %}
+      {% include {{globals}} %}
       <xsl:for-each select="f:definition/f:grouping">
         <xsl:variable name="relevantResources">
           <xsl:for-each select="f:resource[f:extension[@url='http://hl7.org/fhir/StructureDefinition/implementationguide-page']][not(f:extension[@url='http://hl7.org/fhir/StructureDefinition/tools-alternateVersion'] or $version) or (f:extension[@url='http://hl7.org/fhir/StructureDefinition/tools-alternateVersion']/f:valueCode/@value=$version)]|
