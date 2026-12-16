@@ -1,0 +1,4 @@
+{% assign igId = site.data.fhir.ig.id | prepend: "ImplementationGuide/" %}
+{% assign resource_ = igId %}
+{% assign table_prefix = 'IG' %}
+{% include fragment-resourceTable.html lang=include.lang %}
