@@ -11,7 +11,13 @@ parameters:
   i18n-default-lang: de
 ```
 
+## Using the template
 
+Set the following line in the existing `[IG]` section of your `ig.ini` to use the template from `main`.
+
+```ini
+template = https://github.com/gematik/fhir2-ig-template
+```
 
 ## License
 

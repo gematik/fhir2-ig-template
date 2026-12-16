@@ -1,7 +1,0 @@
-{
-  "script": "scripts/gematik.xml",
-  "otherScripts": ["scripts/ant.xml"],
-  "targets": {
-    "onJekyll": "gematik.removePublishBox"
-  }
-}
