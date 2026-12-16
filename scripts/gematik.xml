@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="Gematik">
+  <import file="ant.xml"/>
+
+  <!-- The Publisher also inserts this placeholder into language redirects,
+       independently of the inherited resource layouts and page includes. -->
+  <target name="gematik.removePublishBox">
+    <replace dir="${ig.temp}" includes="**/*.html" encoding="UTF-8"
+             token="&lt;!--ReleaseHeader--&gt;&lt;p id=&quot;publish-box&quot;&gt;Publish Box goes here&lt;/p&gt;&lt;!--EndReleaseHeader--&gt;"
+             value=""/>
+  </target>
+</project>

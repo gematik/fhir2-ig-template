@@ -1,7 +1,7 @@
-
-<table class="grid">
+{% assign localLang = page.path | split: '/' | first %}
+<table class="grid" data-fhir="generated">
     <colgroup>
-        <col style="width:20%">
+        <col style="width:20%"/>
     </colgroup>
     <tbody>
     {% for resource in site.data.structuredefinitions %}
@@ -16,20 +16,18 @@
         {% if allowed == true %}
          <tr>
             <td style="column-width:30%">
-                <a href="{{ resource[1].path | default "-" }}" title="{{ resource[0] }}">
-                {% if resource[1].title %}
-                    {{ resource[1].title }}
-                {% else %}
-                    {{ resource[1].name | default "-" |  }}
-                {% endif %}
-                </a>
+                {% assign ref = 'StructureDefinition/' | append: resource[0] %}
+                {% assign item = site.data.resources[ref] | default: resource[1] %}
+                {% assign artifact = resource[1] %}
+                {% assign locale = include.lang | default: page.lang | default: localLang %}
+                {% assign label = item.titlelang[locale] | default: resource[1].title | default: resource[1].name | default: "-" %}
+                {% include gem-artifact-link.html path=artifact.path label=label ref=ref %}
             </td>
             <td>
-                <p>{{ resource[1].description | default: "-" }}</p>
+                {% include gem-artifact-description.html item=item ref=ref lang=locale fallback=artifact.description %}
             </td>
          </tr>
          {% endif %}
     {% endfor %}
     </tbody>
 </table>
- 

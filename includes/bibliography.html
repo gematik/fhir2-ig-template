@@ -25,10 +25,10 @@
     {% endif %}
     {% if render == true %}
     <tr>
-        <td class="bibliography-key">[{{ entry.key }}]</td>
+        <td class="bibliography-key">[{{ entry.key | escape }}]</td>
         <td class="bibliography-desc">
-            {{ entry.author }}: {{ entry.title }}. 
-            <br/>{{ entry.link }} 
+            {{ entry.author | escape }}: {{ entry.title | escape }}.
+            <br/>{{ entry.link | escape }}
         </td>
     </tr>
     {% assign renderedEntries = true %}
@@ -38,7 +38,7 @@
 <tr>
     <td class="bibliography-key">keine</td>
     <td class="bibliography-desc">
-        &nbsp; 
+        &nbsp;
     </td>
 </tr>
 {% endif %}

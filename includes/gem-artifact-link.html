@@ -1,0 +1,15 @@
+{%- comment -%}Match the base table's local .htm/.html filenames, including dots inside ids.{%- endcomment -%}
+{%- assign filename = include.path | default: '' -%}
+{%- assign encoded = filename | url_encode | remove: "*" | remove: "~" -%}
+{%- assign initial = filename | slice: 0 -%}
+{%- assign suffix = filename | split: '.' | last -%}
+{%- assign ending = filename | slice: -1 -%}
+{%- assign linked = false -%}
+{%- if suffix == 'html' or suffix == 'htm' -%}
+  {%- if filename contains '.' and ending != '.' and encoded == filename and 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789' contains initial -%}
+    {%- assign linked = true -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if linked -%}<a href="{{ filename | escape }}"{% if include.ref %} title="{{ include.ref | escape }}"{% endif %}>{%- endif -%}
+{{- include.label | escape -}}
+{%- if linked -%}</a>{%- endif -%}

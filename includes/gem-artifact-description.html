@@ -1,0 +1,8 @@
+{%- assign igHtml = site.data.fhir.ig.artifactDescriptionsHtml.resources[include.ref] -%}
+{%- assign rendered = include.item.descriptionHtmllang[include.lang] | default: include.item.descriptionHtml | default: igHtml[include.lang] | default: igHtml.src -%}
+{%- if rendered -%}
+  {% comment %}Only the Publisher's rendered description is trusted HTML.{% endcomment %}
+  {{ rendered }}
+{%- else -%}
+  <p>{{ include.item.descriptionlang[include.lang] | default: include.item.description | default: include.fallback | default: '-' | escape }}</p>
+{%- endif -%}

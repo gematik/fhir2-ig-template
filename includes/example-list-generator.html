@@ -3,7 +3,7 @@
   {% assign r_type = r_hash[0] | split: '/' | first %}
   {%- assign r = r_hash[1] -%}
   {%- if r.example -%}
-    {% assign my_types =  my_types | append: ","s | append: r_type %}
+    {% assign my_types =  my_types | append: "," | append: r_type %}
   {%- endif -%}
 {% endfor %}
 {% assign my_array = my_types | split: "," %}
@@ -14,7 +14,7 @@
    {% assign dhtype = i | split: '-'  | first %}
    {%- if lhtype != dhtype %}
     {% assign lhtype = dhtype %}
-<b>{{ lhtype }}</b>
+<b>{{ lhtype | escape }}</b>
    {% endif %}
   <ul>
   {%- for r_hash in site.data.pages -%}
@@ -22,7 +22,7 @@
       {%- assign r = r_hash[1] -%}
       {% assign dtype = r_type | split: '-'  | first %}
       {%- if r_type == i %}
-          <li><a href="{{r_type}}">{{r.title}}</a></li>
+          <li>{% include gem-artifact-link.html path=r_type label=r.title %}</li>
       {% endif %}
   {%- endfor -%}
   </ul>
