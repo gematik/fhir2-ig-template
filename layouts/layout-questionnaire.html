@@ -4,6 +4,7 @@
 {% include fragment-pagebegin.html lang="{{[lang]}}" %}
 <!-- layouts\layout-questionnaire -->
 <div class="col-12">
+  {% comment %}<!--ReleaseHeader--><p id="publish-box">Publish Box goes here</p><!--EndReleaseHeader-->{% endcomment %}
   {% include fragment-base-navtabs.html type='{{[type]}}' id='{{[id]}}' active='content' lang="{{[lang]}}" %}
   <a name="root"> </a>
   <h2 id="root">Questionnaire: {{site.data.resources[resource_].titlelang['{{[lang]}}'] | escape_once}}
