@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE HTML>
+{% assign igId = site.data.fhir.ig.id | prepend: "ImplementationGuide/" %}
 {% assign baselang = include.lang | default: '' | slice: 0,2 | downcase %}
 {% assign rtl_langs = "ar,dv,fa,ha,he,iw,ji,ps,sd,ug,ur,yi" | split: "," %}
 {% if baselang != "" and rtl_langs contains baselang %}
