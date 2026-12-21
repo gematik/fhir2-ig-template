@@ -1,0 +1,12 @@
+{%- assign linkUrl = include.url | strip -%}
+{%- assign protocol = linkUrl | downcase -%}
+{%- assign http = protocol | slice: 0, 7 -%}
+{%- assign https = protocol | slice: 0, 8 -%}
+{%- assign prefix = linkUrl | slice: 0, 2 -%}
+{%- if linkUrl == empty or prefix == '//' or linkUrl contains '\' -%}
+  {{ include.label | escape }}
+{%- elsif linkUrl contains ':' and http != 'http://' and https != 'https://' and http != 'mailto:' -%}
+  {{ include.label | escape }}
+{%- else -%}
+  <a href="{{ linkUrl | escape }}">{{ include.label | escape }}</a>
+{%- endif -%}

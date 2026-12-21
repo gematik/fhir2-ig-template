@@ -12,12 +12,20 @@
         "current": true
       },
       {
+        "version": "1.0.0",
+        "desc": "Upgrade to fhir2.base.template 1.1.1 for IG Publisher 3.0.10 and later",
+        "path": "http://fhir.org/templates/gematik.ig.template2/1.0.0",
+        "status": "release",
+        "sequence": "Publications",
+        "current": true,
+        "date": "2026-12-16"
+      },
+      {
         "version": "0.0.1",
         "desc": "First release",
         "path": "http://fhir.org/templates/gematik.ig.template/0.0.1",
         "status": "release",
         "sequence": "Publications",
-        "current": true,
         "date": "2026-07-01"
       }
     ]

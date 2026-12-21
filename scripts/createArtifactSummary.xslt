@@ -1,170 +1,86 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Override of scripts/createArtifactSummary.xslt from fhir2.base.template.
-
-  Author-defined groupings (ImplementationGuide.definition.grouping, e.g. created from a
-  SUSHI `groups:` block) carry their label in a <name> element and have no @name key
-  attribute. The base script builds every section heading, table-of-contents entry and
-  description from site.data.stringsArtifacts[lang][concat(@name, 'Name'/'Desc')]. For
-  author-defined groupings that key is empty, so those parts render blank - most visible
-  in localized builds (e.g. i18n-default-lang: de).
-
-  This override keeps the stringsArtifacts lookup for template-defined groupings
-  (scripts/groupings.txt, which carry a @name key) and falls back to the grouping's own
-  name/description when no @name key is present.
--->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:html="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:f="http://hl7.org/fhir">
   <xsl:output method="xml" encoding="utf-8" indent="yes" omit-xml-declaration="yes"/>
   <xsl:param name="columns" select="3"/>
   <xsl:param name="version"/>
   <xsl:param name="globals"/>
+  <xsl:param name="termparams"/>
   <xsl:template match="f:ImplementationGuide">
-    <!-- Include a note in the output with breadcrumbs back to this script -->
-    <xsl:comment>Based on scripts/createArtifactSummary.xslt from fhir2.base.template (HL7 ig-template-base), overridden in the gematik template to render headings for author-defined groupings. See the source file header for details.</xsl:comment>
+    <!-- Both views read artifactsTable.json. Keep IG values out of Liquid source. -->
     <xsl:text>{% assign lang = page.path | split: "/" | first %}</xsl:text>
-    <div class="markdown-toc">
-      <p>{{site.data.stringsBase[lang]['Contents']}}:</p>
+    <div class="markdown-toc" data-fhir="generated">
+      <p>{{site.data.stringsBase[lang]['Contents'] | escape_once}}:</p>
       <ul>
         <xsl:if test="$globals='Y'">
           <li>
-            <a href="#globals">{{site.data.stringsBase[lang]['Globals']}}</a>
+            <a href="#globals">{{site.data.stringsBase[lang]['Globals'] | escape_once}}</a>
+          </li>
+        </xsl:if>
+        <xsl:if test="$termparams='Y'">
+          <li>
+            <a href="#termparams">{{site.data.stringsBase[lang]['TermParameters'] | escape_once}}</a>
           </li>
         </xsl:if>
         <xsl:for-each select="f:definition/f:grouping">
-          <li>
-            <a href="#{position()}">
-              <xsl:choose>
-                <xsl:when test="@name">{{site.data.stringsArtifacts[lang]['<xsl:value-of select="@name"/>Name']}}</xsl:when>
-                <xsl:otherwise><xsl:value-of select="f:name/@value"/></xsl:otherwise>
-              </xsl:choose>
-            </a>
-          </li>
+          <xsl:call-template name="group"/>
+          {% if rows.size != 0 %}
+          <li><a href="#{position()}">{{ groupLabel | escape }}</a></li>
+          {% endif %}
         </xsl:for-each>
       </ul>
     </div>
-    <div>
-      <p>{{site.data.stringsBase[lang]['ArtifactsIntro']}}</p>
+    <div data-fhir="generated">
+      <p>{{site.data.stringsBase[lang]['ArtifactsIntro'] | escape_once}}</p>
       <xsl:if test="$globals='Y'">
         <a name="globals">
           <xsl:value-of select="' '"/>
         </a>
-        <h3>{{site.data.stringsBase[lang]['GlobalProfiles']}}</h3>
+        <h3>{{site.data.stringsBase[lang]['GlobalProfiles'] | escape_once}}</h3>
         {% assign globals = "globals-table-" | append: lang | append: ".xhtml" %}
         {% include {{globals}} %}
       </xsl:if>
+      <xsl:if test="$termparams='Y'">
+        <a name="termparams">
+          <xsl:value-of select="' '"/>
+        </a>
+        <h3>{{site.data.stringsBase[lang]['TermParameters'] | escape_once}}</h3>
+        {% assign termparams = "expansion-params-" | append: lang | append: ".xhtml" %}
+        {% include {{termparams}} %}
+      </xsl:if>
       <xsl:for-each select="f:definition/f:grouping">
-        <xsl:variable name="relevantResources">
-          <xsl:for-each select="f:resource[f:extension[@url='http://hl7.org/fhir/StructureDefinition/implementationguide-page']][not(f:extension[@url='http://hl7.org/fhir/StructureDefinition/tools-alternateVersion'] or $version) or (f:extension[@url='http://hl7.org/fhir/StructureDefinition/tools-alternateVersion']/f:valueCode/@value=$version)]|
-          parent::f:definition/f:resource[f:extension[@url='http://hl7.org/fhir/StructureDefinition/implementationguide-page']][f:package/@value=current()/@id or f:groupingId/@value=current()/@id][not(f:extension[@url='http://hl7.org/fhir/StructureDefinition/tools-alternateVersion'] or $version) or (f:extension[@url='http://hl7.org/fhir/StructureDefinition/tools-alternateVersion']/f:valueCode/@value=$version)]">content</xsl:for-each>
-        </xsl:variable>
-        <xsl:if test="$relevantResources">
-          <a name="{position()}">
-            <xsl:value-of select="' '"/>
-          </a>
-          <h3>
-            <xsl:choose>
-              <xsl:when test="@name">{{site.data.stringsArtifacts[lang]['<xsl:value-of select="@name"/>Name']}}</xsl:when>
-              <xsl:otherwise><xsl:value-of select="f:name/@value"/></xsl:otherwise>
-            </xsl:choose>
-            <xsl:text> </xsl:text>
-          </h3>
-          <xsl:apply-templates select="."/>
-        </xsl:if>
+        <xsl:call-template name="group"/>
+        {% if rows.size != 0 %}
+        <h3 id="{position()}">{{ groupLabel | escape }}</h3>
+        {% assign descKey = group.groupingName | append: 'Desc' %}
+        {% assign groupHtml = site.data.fhir.ig.artifactDescriptionsHtml.groupings[group.groupingId] %}
+        {% if site.data.stringsArtifacts[lang][descKey] %}
+          <p>{{ site.data.stringsArtifacts[lang][descKey] | escape }}</p>
+        {% else %}
+          {% comment %}Publisher-rendered group description{% endcomment %}
+          {{ groupHtml[lang] | default: groupHtml.src }}
+        {% endif %}
+        <table class="grid">
+          <col style="width:20%"/>
+          <tbody>
+            {% for row in rows %}
+            {% assign item = site.data.resources[row.ref] %}
+            {% assign label = row.title[lang] | default: row.title.src | default: row.ref %}
+            <tr>
+              <td>{% include gem-artifact-link.html path=row.url label=label ref=row.ref %}</td>
+              <td>{% include gem-artifact-description.html item=item ref=row.ref lang=lang %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
       </xsl:for-each>
     </div>
   </xsl:template>
-  <xsl:template match="f:grouping">
-      <xsl:choose>
-        <xsl:when test="@name">
-          <xsl:text>{% capture grouping_desc %}{{site.data.stringsArtifacts[lang]['</xsl:text>
-          <xsl:value-of select="@name"/>
-          <xsl:text>Desc']}}{% endcapture %}
-    {{ grouping_desc | markdownify}}</xsl:text>
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:text>{% capture grouping_desc %}</xsl:text>
-          <xsl:value-of select="f:description/@value"/>
-          <xsl:text>{% endcapture %}
-    {{ grouping_desc | markdownify}}</xsl:text>
-        </xsl:otherwise>
-      </xsl:choose>
-      <xsl:variable name="showDescriptions" select="count(parent::f:definition/f:resource[f:groupingId/@value=current()/@id]/f:description/@value)!=0"/>
-      <table class="grid">
-        <col style="width:20%"/>
-        <tbody>
-          <xsl:for-each select="parent::f:definition/f:resource[f:groupingId/@value=current()/@id]">
-            <tr>
-              <td style="column-width:30%">
-                <a href="{f:extension[@url='http://hl7.org/fhir/StructureDefinition/implementationguide-page']/f:valueUri/@value}" title="{f:reference/f:reference/@value}">
-                  <xsl:choose>
-                    <xsl:when test="f:name">
-                      <span title="{f:reference/f:reference/@value}">
-                        <xsl:text>{% if false %}</xsl:text>
-                        <xsl:for-each select="f:name/f:extension[@url='http://hl7.org/fhir/StructureDefinition/translation']">
-                          <xsl:text>&#xa;{% elsif lang=='</xsl:text>
-                          <xsl:value-of select="f:extension[@url='lang']/f:valueCode/@value"/>
-                          <xsl:text>' %}</xsl:text>
-                          <xsl:value-of select="f:extension[@url='content']/f:valueString/@value"/>
-                        </xsl:for-each>
-                        <xsl:text>&#xa;{% else %}</xsl:text>
-                        <xsl:value-of select="f:name/@value"/>
-                        <xsl:text>&#xa;{% endif %}</xsl:text>
-                      </span>
-                    </xsl:when>
-                    <xsl:otherwise>
-                      <xsl:value-of select="f:reference/f:reference/@value"/>
-                    </xsl:otherwise>
-                  </xsl:choose>
-                </a>
-              </td>
-              <xsl:if test="$showDescriptions">
-                <td>
-                  <xsl:text>{% capture desc %}</xsl:text>
-                  <xsl:text>{% if false %}</xsl:text>
-                  <xsl:for-each select="f:description/f:extension[@url='http://hl7.org/fhir/StructureDefinition/translation']">
-                    <xsl:text>&#xa;{% elsif lang=='</xsl:text>
-                    <xsl:value-of select="f:extension[@url='lang']/f:valueCode/@value"/>
-                    <xsl:text>' %}</xsl:text>
-                    <xsl:value-of select="f:extension[@url='content']/f:valueString/@value"/>
-                  </xsl:for-each>
-                  <xsl:text>&#xa;{% else %}</xsl:text>
-                  <xsl:value-of select="f:description/@value"/>
-                  <xsl:text>&#xa;{% endif %}</xsl:text>
-                  <xsl:text>{% endcapture %}
-{{ desc | markdownify}}</xsl:text>
-                </td>
-              </xsl:if>
-            </tr>
-          </xsl:for-each>
-        </tbody>
-      </table>
-  </xsl:template>
-  <xsl:template match="f:grouping" mode="first">
-    <tr>
-      <xsl:apply-templates select=".|following-sibling::f:grouping[position() &lt; $columns]" mode="next"/>
-      <xsl:if test="count(following-sibling::f:grouping) &lt; ($columns - 1)">
-        <xsl:call-template name="emptycell">
-          <xsl:with-param name="cells" select="$columns - 1 - count(following-sibling::f:grouping)"/>
-        </xsl:call-template>
-      </xsl:if>
-    </tr>
-    <tr colspan="3">
-      <td>&#160;</td>
-    </tr>
-  </xsl:template>
-  <xsl:template match="f:grouping" mode="next">
-    <td style="column-width:30%">
-      <a href="{translate(concat('#',name/@value), ' ', '_')}">
-        <xsl:number/>. <xsl:value-of select="f:name/@value"/> &#160;&#160;&#160;&#9654;</a>
-    </td>
-  </xsl:template>
-  <xsl:template name="emptycell">
-    <xsl:param name="cells"/>
-    <td/>
-    <xsl:if test="$cells &gt; 1">
-      <xsl:call-template name="emptycell">
-        <xsl:with-param name="cells" select="$cells - 1"/>
-      </xsl:call-template>
-    </xsl:if>
+
+  <xsl:template name="group">
+    {% assign rows = site.data.artifactsTable | where: "groupingPos", <xsl:value-of select="position()"/> %}
+    {% assign group = rows | first %}
+    {% assign nameKey = group.groupingName | append: 'Name' %}
+    {% assign groupLabel = site.data.stringsArtifacts[lang][nameKey] | default: group.groupingName %}
   </xsl:template>
 </xsl:stylesheet>

@@ -14,7 +14,7 @@ gem-ig-badge-bg-darkblue"  | split: "," %}
     <tr>
       <th>Titel</th>
       {% for role in roles %}
-        <th>{{ role }}</th>
+        <th>{{ role | escape }}</th>
       {% endfor %}
     </tr>
   </thead>
@@ -22,12 +22,14 @@ gem-ig-badge-bg-darkblue"  | split: "," %}
     {% for scenario_story_id in scenario_use_case_ids %}
       {% assign story = use_cases | where: "id", scenario_story_id | first %}
       <tr>
-        <td><a href="{{ story.link }}">{{ story.title }}</a></td>
+        <td>
+          {% include gem-link.html url=story.link label=story.title %}
+        </td>
         {% for role in roles %}
           <td>
             {% if story.roles contains role %}
-              <span class="badge gem-ig-badge {{ badge-colors[forloop.index0] }}" >
-                {{ role | upcase }}
+              <span class="badge gem-ig-badge {{ badge-colors[forloop.index0] | escape }}" >
+                {{ role | upcase | escape }}
               </span>
             {% endif %}
           </td>

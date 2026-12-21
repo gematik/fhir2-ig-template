@@ -11,36 +11,35 @@ gem-ig-badge-bg-darkblue"  | split: "," %}
 <table style="border: 1px solid #dcdcdc;">
   <tr>
     <th style="padding: 5px;">Beschreibung</th>
-    <td style="padding: 5px;">{{ use_case.description }}</td>
+    <td style="padding: 5px;">{{ use_case.description | escape }}</td>
   </tr>
   <tr>
     <th style="padding: 5px;">Vorbedingungen</th>
-    <td style="padding: 5px;">{{ use_case.precondition }}</td>
+    <td style="padding: 5px;">{{ use_case.precondition | escape }}</td>
   </tr>
   <tr>
     <th style="padding: 5px;">Durchzuführende Aktionen</th>
-    <td style="padding: 5px;">{{ use_case.actions }}</td>
+    <td style="padding: 5px;">{{ use_case.actions | escape }}</td>
 
   </tr>
   <tr>
     <th style="padding: 5px;">Nachbedingungen</th>
-    <td style="padding: 5px;">{{ use_case.postconditions }}</td>
+    <td style="padding: 5px;">{{ use_case.postconditions | escape }}</td>
   </tr>
   <tr>
     <th style="padding: 5px;">Unterstützende Schnittstelle(n) des Medication Service</th>
-    <td style="padding: 5px;">{{ use_case.relatedInterfaces }}</td>
+    <td style="padding: 5px;">{{ use_case.relatedInterfaces | escape }}</td>
   </tr>
   <tr>
     <th style="padding: 5px;">Relevante(r) Sektor(en)</th>
     <td style="padding: 5px;">
       {% for role in roles %}
         {% if use_case.roles contains role %}
-          <span class="badge gem-ig-badge {{ badge-colors[forloop.index0] }}" >
-            {{ role | upcase }}
+          <span class="badge gem-ig-badge {{ badge-colors[forloop.index0] | escape }}" >
+            {{ role | upcase | escape }}
           </span>
         {% endif %}
       {% endfor %}
     </td>
   </tr>
 </table>
-
